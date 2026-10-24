@@ -4,6 +4,7 @@
  * Any <form data-fodavin-form="contact|newsletter"> on the page is handled here:
  * validation, honeypot, loading state, and inline success/error messaging.
  * Submissions POST to the Apps Script endpoint in fodavin-config.js.
+ * Also sends Meta Pixel Lead (contact form accepted) and Contact (WhatsApp/call/email click).
  */
 (function () {
   'use strict';
@@ -125,6 +126,22 @@
     }).catch(function () { /* the enquiry already reached Fodavin */ });
   }
 
+  // --- Meta Pixel (base code is in each page's <head>) ------------------------
+
+  function pixel(event) {
+    if (typeof window.fbq === 'function') window.fbq('track', event);
+  }
+
+  /** WhatsApp, call and email links count as a Contact. */
+  function trackContactClicks() {
+    document.addEventListener('click', function (ev) {
+      var link = ev.target.closest && ev.target.closest('a[href]');
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (/^(tel:|mailto:|https:\/\/(wa\.me|api\.whatsapp\.com)\/)/i.test(href)) pixel('Contact');
+    });
+  }
+
   function looksLikeEmail(v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   }
@@ -209,6 +226,7 @@
         setBusy(form, false);
         if (data && data.ok) {
           sendToPartnerProgram(partnerFields, ref);
+          if (type === 'contact') pixel('Lead');
           form.reset();
           setStatus(form, 'success', type === 'contact'
             ? 'Thanks — your message is with us. We reply within one working day.'
@@ -227,6 +245,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    trackContactClicks();
     var forms = document.querySelectorAll('[data-fodavin-form]');
     Array.prototype.forEach.call(forms, function (form) {
       var type = form.getAttribute('data-fodavin-form');
