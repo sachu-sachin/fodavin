@@ -227,6 +227,15 @@
       page: window.location.pathname || '/',
       company_website: value(form, 'company_website') // honeypot
     };
+    if (type === 'course') {
+      // Also stored in their own sheet columns (Course, Preferred Timing, ...).
+      var student = field(form, 'college_student');
+      payload.course = value(form, 'course');
+      payload.slot = value(form, 'slot');
+      payload.language = value(form, 'language');
+      payload.college_student = !!(student && student.checked);
+      payload.form_place = form.getAttribute('data-form-place') || '';
+    }
     var partnerFields = {
       name: payload.name,
       email: payload.email,

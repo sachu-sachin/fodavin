@@ -19,8 +19,10 @@ var NOTIFY_EMAIL = 'enquiry@fodavin.in';
 /** Sheet tab name. Created automatically on first submission. */
 var SHEET_NAME = 'Submissions';
 
+// Course columns sit after Notes so Status (9) and Notes (10) keep their positions.
 var HEADERS = ['ID', 'Received', 'Type', 'Name', 'Email', 'Phone', 'Message',
-               'Source Page', 'Status', 'Notes'];
+               'Source Page', 'Status', 'Notes',
+               'Course', 'Preferred Timing', 'Language', 'College Student', 'Form'];
 
 // ---------------------------------------------------------------- plumbing
 
@@ -32,6 +34,9 @@ function getSheet_() {
     sheet.appendRow(HEADERS);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else if (sheet.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) {
+    // Older sheets were created with fewer columns: add the missing headings.
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   }
   return sheet;
 }
@@ -122,7 +127,12 @@ function handleSubmit_(payload) {
     clean_(payload.message, 5000),
     clean_(payload.page, 300),
     'new',
-    ''
+    '',
+    clean_(payload.course, 200),
+    clean_(payload.slot, 100),
+    clean_(payload.language, 60),
+    type === 'course' ? (payload.college_student ? 'Yes' : 'No') : '',
+    clean_(payload.form_place, 40)
   ];
   sheet.appendRow(row);
 
