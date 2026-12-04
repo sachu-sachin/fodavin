@@ -115,6 +115,19 @@ function handleSubmit_(payload) {
   }
   cache.put(key, '1', 60);
 
+  // Course details arrive as separate fields; pages cached before that change
+  // only send them inside the message, so fall back to reading those lines.
+  var message = clean_(payload.message, 5000);
+  var course = {
+    course: clean_(payload.course, 200) || fromMessage_(message, 'Course'),
+    slot: clean_(payload.slot, 100) || fromMessage_(message, 'Preferred timing'),
+    language: clean_(payload.language, 60) || fromMessage_(message, 'Language'),
+    student: payload.college_student === true ||
+      fromMessage_(message, 'College student') === 'Yes',
+    place: clean_(payload.form_place, 40) || fromMessage_(message, 'Form')
+  };
+  var isCourse = type === 'course';
+
   var sheet = getSheet_();
   var id = 'FDV-' + Date.now().toString(36).toUpperCase();
   var row = [
@@ -124,20 +137,32 @@ function handleSubmit_(payload) {
     clean_(payload.name, 200),
     email,
     clean_(payload.phone, 60),
-    clean_(payload.message, 5000),
+    message,
     clean_(payload.page, 300),
     'new',
     '',
-    clean_(payload.course, 200),
-    clean_(payload.slot, 100),
-    clean_(payload.language, 60),
-    type === 'course' ? (payload.college_student ? 'Yes' : 'No') : '',
-    clean_(payload.form_place, 40)
+    isCourse ? course.course : '',
+    isCourse ? course.slot : '',
+    isCourse ? course.language : '',
+    isCourse ? (course.student ? 'Yes' : 'No') : '',
+    isCourse ? course.place : ''
   ];
   sheet.appendRow(row);
 
   notify_(type, row);
   return json_({ ok: true, stored: true, id: id });
+}
+
+/** Value of a "Label: value" line in the message, or '' (a lone "-" means empty). */
+function fromMessage_(message, label) {
+  var lines = String(message || '').split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].indexOf(label + ': ') === 0) {
+      var v = lines[i].slice(label.length + 2).trim();
+      return v === '-' ? '' : v;
+    }
+  }
+  return '';
 }
 
 function notify_(type, row) {
