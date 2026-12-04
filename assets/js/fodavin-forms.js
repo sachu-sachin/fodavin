@@ -1,7 +1,7 @@
 /**
  * Progressive enhancement for the contact and newsletter forms.
  *
- * Any <form data-fodavin-form="contact|newsletter"> on the page is handled here:
+ * Any <form data-fodavin-form="contact|newsletter|course"> on the page is handled here:
  * validation, honeypot, loading state, and inline success/error messaging.
  * Submissions POST to the Apps Script endpoint in fodavin-config.js.
  * Also sends Meta Pixel Lead (contact form accepted) and Contact (WhatsApp/call/email click).
@@ -142,6 +142,20 @@
     });
   }
 
+  /** Course enquiries: the course details travel inside the message column. */
+  function courseMessage(form) {
+    var student = field(form, 'college_student');
+    var lines = [
+      'Course: ' + (value(form, 'course') || '-'),
+      'Preferred timing: ' + (value(form, 'slot') || '-'),
+      'Language: ' + (value(form, 'language') || '-'),
+      'College student: ' + (student && student.checked ? 'Yes' : 'No'),
+      'Form: ' + (form.getAttribute('data-form-place') || '-')
+    ];
+    var note = value(form, 'message');
+    return lines.join('\n') + (note ? '\n\n' + note : '');
+  }
+
   function looksLikeEmail(v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   }
@@ -155,6 +169,10 @@
       if (!value(form, 'name')) return 'Please tell us your name.';
       if (!value(form, 'message')) return 'Please add a short message.';
     }
+    if (type === 'course') {
+      if (!value(form, 'name')) return 'Please tell us your name.';
+      if (value(form, 'phone').replace(/\D/g, '').length < 10) return 'Please enter your phone or WhatsApp number.';
+    }
     return null;
   }
 
@@ -163,10 +181,14 @@
     var to = cfg.fallbackEmail || 'enquiry@fodavin.in';
     var subject = type === 'contact'
       ? 'Website enquiry from ' + (value(form, 'name') || value(form, 'email'))
+      : type === 'course' ? 'Course enquiry from ' + value(form, 'name')
       : 'Newsletter signup';
     var body = type === 'contact'
       ? 'Name: ' + value(form, 'name') + '\nEmail: ' + value(form, 'email') +
         '\n\n' + withTopic(form)
+      : type === 'course'
+      ? 'Name: ' + value(form, 'name') + '\nPhone: ' + value(form, 'phone') +
+        '\nEmail: ' + value(form, 'email') + '\n\n' + courseMessage(form)
       : 'Please add ' + value(form, 'email') + ' to the mailing list.';
 
     window.location.href = 'mailto:' + to +
@@ -201,7 +223,7 @@
       email: value(form, 'email'),
       phone: value(form, 'phone'),
       // The referral travels inside the message, so the backend needs no new column.
-      message: (ref ? 'Referral code: ' + ref.code + '\n\n' : '') + withTopic(form),
+      message: type === 'course' ? courseMessage(form) : (ref ?'Referral code: ' + ref.code + '\n\n' : '') + withTopic(form),
       page: window.location.pathname || '/',
       company_website: value(form, 'company_website') // honeypot
     };
@@ -226,10 +248,15 @@
         setBusy(form, false);
         if (data && data.ok) {
           sendToPartnerProgram(partnerFields, ref);
-          if (type === 'contact') pixel('Lead');
+          if (type === 'contact' || type === 'course') pixel('Lead');
+          if (type === 'course') {
+            try { sessionStorage.setItem('fdvCourseSent', '1'); } catch (e) { /* ignore */ }
+          }
           form.reset();
           setStatus(form, 'success', type === 'contact'
             ? 'Thanks — your message is with us. We reply within one working day.'
+            : type === 'course'
+            ? 'Thanks — we will call or WhatsApp you within one working day with the batch details.'
             : 'You are on the list. Thanks for subscribing.');
         } else {
           setStatus(form, 'error', (data && data.error) ||

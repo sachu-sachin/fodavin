@@ -1,0 +1,272 @@
+/* Course pages only: colour accents, floating tech icons, offer strip and enquiry forms.
+   Brand stays orange (#fbb23f) and dark (#1f2a2e); the extra tints are soft supporting colours. */
+
+:root {
+  --course-tint-orange: #fff3df;
+  --course-tint-blue: #e6f3fd;
+  --course-tint-green: #e5f6ee;
+  --course-tint-violet: #efebfd;
+  --course-ink-blue: #1e6fb8;
+  --course-ink-green: #1a7f4b;
+  --course-ink-violet: #6a4bc4;
+  --course-ink-orange: #b5700a;
+}
+
+/* ---------------------------------------------------------------- hero banner */
+.course-hero.bg-grid {
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(251, 178, 63, 0.28), transparent 38%),
+    radial-gradient(circle at 66% 88%, rgba(56, 152, 236, 0.14), transparent 34%),
+    radial-gradient(circle at 98% 62%, rgba(124, 92, 230, 0.13), transparent 32%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, auto, 40px 40px, 40px 40px;
+}
+
+.course-offer-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  align-self: flex-start;
+  padding: 0.45rem 0.5rem 0.45rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bs-dark);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(31, 42, 46, 0.18);
+}
+
+.course-offer-strip:hover { color: #fff; }
+
+.course-offer-strip .badge-offer {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bs-primary);
+  color: var(--bs-dark);
+  font-weight: 800;
+}
+
+.course-offer-strip .offer-cta {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bs-dark);
+  font-weight: 700;
+}
+
+/* floating tech icons */
+.course-tech-float {
+  position: absolute;
+  inset: 90px 0 0 auto;
+  width: 46%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tech-bubble {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  animation: course-float 7s ease-in-out infinite;
+}
+
+.tech-bubble-icon {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid rgba(31, 42, 46, 0.06);
+  box-shadow: 0 14px 34px rgba(31, 42, 46, 0.12);
+}
+
+.tech-bubble-icon svg { width: 40px; height: 40px; }
+
+.tech-bubble-label {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bs-dark);
+}
+
+.tech-bubble:nth-child(1) { top: 4%;  left: 56%; animation-delay: 0s; }
+.tech-bubble:nth-child(2) { top: 20%; left: 26%; animation-delay: -1.2s; }
+.tech-bubble:nth-child(3) { top: 24%; left: 82%; animation-delay: -2.4s; }
+.tech-bubble:nth-child(4) { top: 36%; left: 52%; animation-delay: -3.6s; }
+.tech-bubble:nth-child(5) { top: 0;   left: 32%; animation-delay: -4.8s; }
+.tech-bubble:nth-child(6) { top: 48%; left: 80%; animation-delay: -0.6s; }
+.tech-bubble:nth-child(7) { top: 34%; left: 12%; animation-delay: -1.8s; }
+.tech-bubble:nth-child(8) { top: 6%;  left: 8%;  animation-delay: -3s; }
+
+.tech-bubble:nth-child(3n+1) .tech-bubble-icon { transform: rotate(-6deg); }
+.tech-bubble:nth-child(3n+2) .tech-bubble-icon { transform: rotate(5deg); }
+
+@keyframes course-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-bubble { animation: none; }
+}
+
+/* room for the fixed header when the hero content is taller than the banner (phones) */
+.course-hero { padding-top: 110px; }
+
+@media (max-width: 575.98px) {
+  .course-offer-strip { font-size: 0.8125rem; border-radius: 1.25rem; }
+}
+
+/* the H1 and the strip stay above the icons */
+.course-hero .z-1 { z-index: 1; }
+
+/* ---------------------------------------------------------------- highlights */
+.course-highlight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+}
+
+.course-highlight-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.course-highlight-icon svg { width: 26px; height: 26px; }
+.course-highlight p { margin: 0; }
+.course-highlight-label { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.course-highlight-value { font-size: 1.125rem; font-weight: 800; color: var(--bs-dark); }
+
+.tint-orange { background: var(--course-tint-orange); color: var(--course-ink-orange); }
+.tint-blue   { background: var(--course-tint-blue);   color: var(--course-ink-blue); }
+.tint-green  { background: var(--course-tint-green);  color: var(--course-ink-green); }
+.tint-violet { background: var(--course-tint-violet); color: var(--course-ink-violet); }
+
+/* ---------------------------------------------------------------- tech stack chips */
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.45rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(31, 42, 46, 0.1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--bs-dark);
+}
+
+.tech-chip svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- colourful syllabus */
+.service-detail-body .service-group {
+  padding: 1.25rem 1.25rem 1.1rem;
+  border-radius: 1rem;
+  border-inline-start: 4px solid var(--bs-primary);
+  background: var(--course-tint-orange);
+}
+
+.service-detail-body .service-group:nth-of-type(2) { border-color: #3898ec; background: var(--course-tint-blue); }
+.service-detail-body .service-group:nth-of-type(3) { border-color: #2fb37a; background: var(--course-tint-green); }
+.service-detail-body .service-group:nth-of-type(4) { border-color: #7c5ce6; background: var(--course-tint-violet); }
+
+.service-detail-body .service-group:nth-of-type(2) .service-list li::before { background-color: #3898ec; }
+.service-detail-body .service-group:nth-of-type(3) .service-list li::before { background-color: #2fb37a; }
+.service-detail-body .service-group:nth-of-type(4) .service-list li::before { background-color: #7c5ce6; }
+
+.service-detail-body .service-group-title { color: var(--bs-dark); }
+
+/* ---------------------------------------------------------------- enquiry form */
+.course-form-card {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1.5rem;
+  background: #fff;
+  border: 1px solid rgba(31, 42, 46, 0.08);
+  box-shadow: 0 24px 60px rgba(31, 42, 46, 0.12);
+  overflow: hidden;
+}
+
+.course-form-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--bs-primary), #3898ec 55%, #7c5ce6);
+}
+
+.course-form .form-label { margin-bottom: 0.3rem; font-size: 0.875rem; font-weight: 700; }
+.course-form .form-control,
+.course-form .form-select {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(31, 42, 46, 0.12);
+  border-radius: 0.75rem;
+  background-color: var(--bs-light-gray);
+}
+
+.course-form .form-select { padding-inline-end: 2.25rem; }
+
+.course-form .form-control:focus,
+.course-form .form-select:focus {
+  border-color: var(--bs-primary);
+  background-color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(251, 178, 63, 0.25);
+}
+
+.course-form-compact .form-control,
+.course-form-compact .form-select { background-color: #fff; }
+
+.course-form .form-check-label { font-size: 0.9375rem; }
+
+.course-form-compact { padding: 1.25rem; box-shadow: none; background: var(--bs-light-gray); }
+.course-form-compact::before { height: 4px; }
+
+.course-form-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------- offer popup */
+.course-offer-modal .modal-content {
+  border: 0;
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.course-offer-head {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.25rem;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255, 255, 255, 0.35), transparent 45%),
+    linear-gradient(135deg, #fbb23f, #f59e0b);
+  color: var(--bs-dark);
+}
+
+.course-offer-head .btn-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.course-offer-price { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+.course-offer-price s { font-size: 1.125rem; font-weight: 600; opacity: 0.6; margin-inline-start: 0.4rem; }
+
+@media (max-width: 575.98px) {
+  .service-detail-body .service-group { padding: 1rem; }
+}

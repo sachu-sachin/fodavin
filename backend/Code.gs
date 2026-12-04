@@ -132,9 +132,10 @@ function handleSubmit_(payload) {
 
 function notify_(type, row) {
   try {
-    var isContact = type === 'contact';
-    var subject = isContact
+    var subject = type === 'contact'
       ? 'New enquiry from ' + (row[3] || row[4])
+      : type === 'course'
+      ? 'New course enquiry from ' + (row[3] || row[4])
       : 'New newsletter signup: ' + row[4];
 
     var body =
